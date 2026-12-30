@@ -67,31 +67,40 @@ function App() {
 
   // Update status by task ID
   async function changeStatus(id, status) {
+    const currentTask = tasks.find((task) => task.id === id);
+
+    if (!currentTask) return;
+
     try {
       const response = await fetch(`/api/tasks/${id}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({ status })
+        body: JSON.stringify({
+          status,
+          version: currentTask.version
+        })
       });
 
-      const updatedTask = await response.json();
+      const result = await response.json();
+
+      if (response.status === 409) {
+        setError("Task changed elsewhere. Refreshing data.");
+        await fetchTasks();
+        return;
+      }
 
       if (!response.ok) {
-        throw new Error(updatedTask.error);
+        throw new Error(result.error || "Update failed");
       }
 
       setTasks((prev) =>
-        prev.map((task, index) =>
-          index === 0
-            ? { ...task, status }
-            : task
-        )
-      );
+        prev.map((task) => task.id === id ? result : task));
 
-      setError("");
-    } catch (err) {
+      setError("")
+    }
+    catch (err) {
       setError(err.message);
     }
   }
@@ -159,7 +168,7 @@ function App() {
           <h3>{task.title}</h3>
 
           <p>ID: {task.id}</p>
-
+          <p>Version: {task.version}</p>
           <select
             value={task.status}
             onChange={(e) =>

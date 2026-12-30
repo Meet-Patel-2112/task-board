@@ -8,7 +8,8 @@ db.exec(`
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         title TEXT NOT NULL CHECK(length(trim(title)) BETWEEN 1 AND 80),
         status TEXT NOT NULL DEFAULT 'To do' CHECK(status IN ('To do', 'In progress', 'Done')),
-        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        version INTEGER NOT NULL DEFAULT 1
     );`
 );
 
@@ -33,18 +34,39 @@ export function getTask(id) {
     return db.prepare("SELECT * FROM tasks WHERE id = ?").get(id);
 }
 
-export function updateStatus(id, status) {
-    const allowed = ["To do", "In progress", "Done"]
+
+export function updateStatus(id, status, version) {
+    const allowed = ["To do", "In progress", "Done"];
 
     if (!allowed.includes(status)) {
         throw new Error("Invalid status");
     }
 
-    const sql = db.prepare("UPDATE tasks SET status = ? WHERE id = ?");
+    const sql = db.prepare(`
+        UPDATE tasks
+        SET status = ?, version = version + 1
+        WHERE id = ? AND version = ?
+    `);
 
-    sql.run(status, id);
+    const result = sql.run(status, id, version);
 
-    return getTask(id);
+    if (result.changes === 0) {
+        const task = getTask(id);
+
+        if (!task) {
+            return { type: "not_found" };
+        }
+
+        return {
+            type: "conflict",
+            task
+        };
+    }
+
+    return {
+        type: "success",
+        task: getTask(id)
+    };
 }
 
 export function deleteTask(id) {

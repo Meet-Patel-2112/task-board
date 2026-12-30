@@ -53,11 +53,17 @@ app.post("/api/tasks", (req, res) => {
 app.patch("/api/tasks/:id", (req, res) => {
     try {
         const id = Number(req.params.id);
-        const { status } = req.body || {};
+        const { status, version } = req.body || {};
 
-        if (id < 1) {
+        if (!Number.isInteger(id) || id < 1) {
             return res.status(400).json({
                 error: "Invalid task ID"
+            });
+        }
+
+        if (!Number.isInteger(version) || version < 1) {
+            return res.status(400).json({
+                error: "Valid version is required"
             });
         }
 
@@ -69,17 +75,26 @@ app.patch("/api/tasks/:id", (req, res) => {
             });
         }
 
-        const task = updateStatus(id, status);
-        if (!task) {
+        const result = updateStatus(id, status, version);
+        if (result.type === "not_found") {
             return res.status(404).json({
                 error: "Task not found"
             });
         }
 
-        return res.status(200).json(task);
+        if (result.type === "conflict") {
+            return res.status(409).json({
+                error: "Task was modified by another request",
+                task: result.task
+            });
+        }
+
+        return res.status(200).json(result.task);
     }
     catch (err) {
-        res.status(500).json({
+
+        console.error(err);
+        return res.status(500).json({
             error: "Failed to update task"
         });
     }
