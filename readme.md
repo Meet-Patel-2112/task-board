@@ -18,6 +18,3 @@ Complete end-to-end testing of the full-stack application, verify API conflict h
 
 **Blockers or Help Needed**  
 No major blockers. Final API and frontend integration verification is required before submission.
-
-**Work Link**  
-[Insert your GitHub repository link]
