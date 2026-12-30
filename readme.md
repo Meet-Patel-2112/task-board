@@ -1,23 +1,27 @@
-**10 AM – Noon**  
-Reviewed the Day 1 task board implementation and investigated database reliability. Studied SQLite transactions, STRICT tables, database constraints, and optimistic concurrency control. Prepared the database store for atomic operations and persistent task management.
+**10 AM – Noon**
 
-**Noon – 2 PM**  
-Implemented a STRICT SQLite schema with task versioning and prepared statements. Developed transaction-based task seeding using BEGIN IMMEDIATE, COMMIT, and ROLLBACK. Added database persistence and duplicate ID validation. Took a lunch break.
+Reviewed the previous day's full-stack task board and database implementation. Extended the Express API with task detail retrieval and reviewed REST response contracts, input validation, and error handling.
 
-**2 – 4 PM**  
-Implemented version-aware task status updates using conditional SQL queries. Integrated optimistic concurrency control into the Express PATCH API and added HTTP 409 Conflict responses for stale updates. Updated React to send task versions and refresh data when conflicts occur.
+**Noon – 2 PM**
 
-**4 – 6 PM**  
-Created and executed automated tests for database persistence, duplicate IDs, stale updates, and transaction rollback. Reviewed API error handling and prepared the application for final integration testing.
+Implemented and tested the GET task-by-ID endpoint. Verified successful retrieval, invalid ID handling, and 404 responses for missing records. Tested task creation and captured database-generated IDs for further API operations.
 
-**Results and Learning**  
-Implemented database transactions, rollback handling, persistent storage, and optimistic concurrency control. The database test passed, confirming persistence, correct ID-based updates, and rejection of stale versions. Learned how version numbers prevent concurrent browser updates from silently overwriting newer data.
+**2 – 4 PM**
 
-**Next Working Day**  
-Complete end-to-end testing of the full-stack application, verify API conflict handling and rollback scenarios, improve frontend error handling, and prepare the project submission.
+Performed task lifecycle verification by creating, retrieving, and updating individual tasks. Tested duplicate titles and confirmed that status updates target the correct database ID. Compared individual task detail responses with the final task list.
 
-**Blockers or Help Needed**  
-No major blockers. Final API and frontend integration verification is required before submission.
+**4 – 6 PM**
 
-**Work Link**  
-[Insert your GitHub repository link]
+Created and executed an automated API regression suite covering task creation, retrieval, status updates, stale versions, invalid statuses, missing records, and blank titles. The suite passed with zero failures. Reviewed recovery scenarios and prepared final testing evidence.
+
+**Results and Learning**
+
+Successfully verified the full task lifecycle through the REST API. The automated regression suite passed. Improved understanding of API contracts, record identity, optimistic concurrency, HTTP error handling, and consistency between individual records and collection responses.
+
+**Next Working Day**
+
+Continue the full-stack project by reviewing remaining requirements, strengthening automated testing, improving frontend integration, and preparing the final project documentation and submission.
+
+**Blockers or Help Needed**
+
+No major blockers encountered. Continue final integration verification and ensure all required evidence is captured.
