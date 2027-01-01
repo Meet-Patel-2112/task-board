@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
 const STATES = ["To do", "In progress", "Done"];
 
@@ -8,14 +8,24 @@ function App() {
   const [title, setTitle] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const requestCounter = useRef(0);
 
   // Fetch tasks when the page loads
   useEffect(() => {
     fetchTasks();
   }, []);
 
-  async function fetchTasks() {
+  async function fetchTasks(delay = 0) {
+    const requestId = ++requestCounter.current;
+
+    setLoading(true);
+    setError("");
+
     try {
+      if (delay > 0) {
+        await new Promise((resolve) => setTimeout(resolve, delay));
+      }
+
       const response = await fetch("/api/tasks");
 
       if (!response.ok) {
@@ -23,11 +33,17 @@ function App() {
       }
 
       const data = await response.json();
-      setTasks(data);
+      if (requestId === requestCounter.current) {
+        setTasks(data);
+      }
     } catch (err) {
-      setError(err.message);
+      if (requestId === requestCounter.current) {
+        setError(err.message);
+      }
     } finally {
-      setLoading(false);
+      if (requestId === requestCounter.current) {
+        setLoading(false);
+      }
     }
   }
 
@@ -150,31 +166,35 @@ function App() {
         <button type="submit">Add Task</button>
       </form>
 
-      {error && <p style={{ color: "red" }}>{error}</p>}
+      {error && (
+        <div>
+          <p style={{ color: "red" }}>{error}</p>
+          <button onClick={fetchTasks}>Retry</button>
+        </div>
+      )}
 
       <button onClick={reverseTasks}>
         Reverse List
       </button>
 
+      {!error && tasks.length === 0 && (
+        <p>No tasks found. Add your first task!</p>
+      )}
+
       {tasks.map((task) => (
-        <div
-          key={task.id}
+        <div key={task.id}
           style={{
             border: "1px solid gray",
             padding: "15px",
             margin: "10px 0"
-          }}
-        >
+          }}>
           <h3>{task.title}</h3>
-
           <p>ID: {task.id}</p>
           <p>Version: {task.version}</p>
+
           <select
             value={task.status}
-            onChange={(e) =>
-              changeStatus(task.id, e.target.value)
-            }
-          >
+            onChange={(e) => changeStatus(task.id, e.target.value)}>
             {STATES.map((status) => (
               <option key={status} value={status}>
                 {status}
@@ -182,9 +202,7 @@ function App() {
             ))}
           </select>
 
-          <button onClick={() => removeTask(task.id)}>
-            Delete
-          </button>
+          <button onClick={() => removeTask(task.id)}>Delete</button>
         </div>
       ))}
     </div>
